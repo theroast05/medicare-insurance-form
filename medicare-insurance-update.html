@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Information Update Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .item-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .item-row input {
+            flex: 1;
+        }
+        
+        .remove-btn {
+            padding: 10px 15px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        .remove-btn:hover {
+            background: #cc0000;
+        }
+        
+        .add-btn {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .add-btn:hover {
+            background: #45a049;
+        }
+        
+        .current-info {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .current-info h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .success-message, .error-message {
+            display: none;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .success-message {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .error-message {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Update Your Insurance Information</h1>
+            <p>Please review and update your information below</p>
+        </div>
+        
+        <div class="form-container">
+            <form id="insuranceForm">
+                <!-- Hidden fields -->
+                <input type="hidden" id="clientId" name="clientId">
+                <input type="hidden" id="timestamp" name="timestamp">
+                
+                <!-- Personal Information -->
+                <div class="section">
+                    <h3>👤 Personal Information</h3>
+                    
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                </div>
+                
+                <!-- Insurance Plan -->
+                <div class="section">
+                    <h3>🏥 Insurance Plan</h3>
+                    
+                    <div class="current-info">
+                        <h4>Current Plan:</h4>
+                        <p id="currentPlan">Loading...</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="plan">Select New Plan (or keep current)</label>
+                        <select id="plan" name="plan">
+                            <option value="keep-current">Keep Current Plan</option>
+                            <option value="Bronze PPO">Bronze PPO</option>
+                            <option value="Silver PPO">Silver PPO</option>
+                            <option value="Gold PPO">Gold PPO</option>
+                            <option value="Platinum PPO">Platinum PPO</option>
+                            <option value="Bronze HMO">Bronze HMO</option>
+                            <option value="Silver HMO">Silver HMO</option>
+                            <option value="Gold HMO">Gold HMO</option>
+                            <option value="Platinum HMO">Platinum HMO</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Prescriptions -->
+                <div class="section">
+                    <h3>💊 Prescriptions</h3>
+                    
+                    <div class="current-info">
+                        <h4>Current Prescriptions:</h4>
+                        <ul id="currentPrescriptions"></ul>
+                    </div>
+                    
+                    <label>Your Prescriptions:</label>
+                    <div id="prescriptionsContainer"></div>
+                    <button type="button" class="add-btn" onclick="addPrescription()">
+                        + Add Prescription
+                    </button>
+                </div>
+                
+                <!-- Doctors -->
+                <div class="section">
+                    <h3>👨‍⚕️ Your Doctors</h3>
+                    
+                    <div class="current-info">
+                        <h4>Current Doctors:</h4>
+                        <ul id="currentDoctors"></ul>
+                    </div>
+                    
+                    <label>Your Doctors:</label>
+                    <div id="doctorsContainer"></div>
+                    <button type="button" class="add-btn" onclick="addDoctor()">
+                        + Add Doctor
+                    </button>
+                </div>
+                
+                <!-- Additional Notes -->
+                <div class="section">
+                    <h3>📝 Additional Information</h3>
+                    
+                    <div class="form-group">
+                        <label for="notes">Changes, Questions, or Special Requests</label>
+                        <textarea id="notes" name="notes" placeholder="Please let us know about any other changes or questions you have..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Submit Updates
+                </button>
+                
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Submitting your updates...</p>
+                </div>
+                
+                <div class="success-message" id="successMsg">
+                    ✓ Your information has been updated successfully!<br>
+                    We'll review your changes within 24 hours.
+                </div>
+                
+                <div class="error-message" id="errorMsg">
+                    ❌ There was an error submitting your form.<br>
+                    Please try again or contact us directly.
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Configuration - YOU NEED TO UPDATE THIS
+        const CONFIG = {
+            // Your Google Apps Script Web App URL (you'll get this in Step 2)
+            scriptURL: 'https://script.google.com/macros/s/AKfycbzIe_DXGoTTW1hBMJy9-fhIHRfh9JxSNpuNDL880bdkCaM_m1iD7J4MqPFb8CAGvsnh1g/exec',
+            // Default data if no parameters provided
+            defaults: {
+                plan: 'Gold PPO',
+                prescriptions: ['Example: Lisinopril 10mg - Daily'],
+                doctors: ['Example: Dr. Smith - Primary Care']
+            }
+        };
+        
+        // Parse URL parameters
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                id: params.get('id') || 'CLIENT-' + Date.now(),
+                name: params.get('name') || '',
+                email: params.get('email') || '',
+                phone: params.get('phone') || '',
+                plan: params.get('plan') || CONFIG.defaults.plan,
+                prescriptions: params.get('rx') ? params.get('rx').split('|') : CONFIG.defaults.prescriptions,
+                doctors: params.get('doc') ? params.get('doc').split('|') : CONFIG.defaults.doctors
+            };
+        }
+        
+        // Initialize form with client data
+        function initializeForm() {
+            const data = getUrlParams();
+            
+            // Set timestamp
+            document.getElementById('timestamp').value = new Date().toISOString();
+            
+            // Fill personal information
+            document.getElementById('clientId').value = data.id;
+            document.getElementById('name').value = data.name;
+            document.getElementById('email').value = data.email;
+            document.getElementById('phone').value = data.phone;
+            
+            // Show current plan
+            document.getElementById('currentPlan').textContent = data.plan;
+            
+            // Show current prescriptions
+            const rxList = document.getElementById('currentPrescriptions');
+            rxList.innerHTML = data.prescriptions.map(rx => `<li>${rx}</li>`).join('');
+            
+            // Show current doctors
+            const docList = document.getElementById('currentDoctors');
+            docList.innerHTML = data.doctors.map(doc => `<li>${doc}</li>`).join('');
+            
+            // Add editable fields with current data
+            data.prescriptions.forEach(rx => addPrescription(rx));
+            data.doctors.forEach(doc => addDoctor(doc));
+        }
+        
+        // Add prescription field
+        function addPrescription(value = '') {
+            const container = document.getElementById('prescriptionsContainer');
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            row.innerHTML = `
+                <input type="text" 
+                       name="prescription" 
+                       placeholder="e.g., Metformin 500mg - Twice daily" 
+                       value="${value}">
+                <button type="button" class="remove-btn" onclick="removeRow(this)">×</button>
+            `;
+            container.appendChild(row);
+        }
+        
+        // Add doctor field
+        function addDoctor(value = '') {
+            const container = document.getElementById('doctorsContainer');
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            row.innerHTML = `
+                <input type="text" 
+                       name="doctor" 
+                       placeholder="e.g., Dr. Johnson - Cardiologist" 
+                       value="${value}">
+                <button type="button" class="remove-btn" onclick="removeRow(this)">×</button>
+            `;
+            container.appendChild(row);
+        }
+        
+        // Remove a row
+        function removeRow(button) {
+            button.parentElement.remove();
+        }
+        
+        // Handle form submission
+        document.getElementById('insuranceForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Check if script URL is configured
+            if (CONFIG.scriptURL === 'YOUR_GOOGLE_SCRIPT_URL_HERE') {
+                alert('Please configure the Google Script URL first!');
+                return;
+            }
+            
+            // Show loading state
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = 'Submitting...';
+            document.querySelector('.loading').style.display = 'block';
+            document.getElementById('successMsg').style.display = 'none';
+            document.getElementById('errorMsg').style.display = 'none';
+            
+            // Collect form data
+            const prescriptions = Array.from(document.getElementsByName('prescription'))
+                .map(input => input.value)
+                .filter(val => val)
+                .join(' | ');
+            
+            const doctors = Array.from(document.getElementsByName('doctor'))
+                .map(input => input.value)
+                .filter(val => val)
+                .join(' | ');
+            
+            // Prepare data for Google Sheets
+            const formData = {
+                timestamp: document.getElementById('timestamp').value,
+                clientId: document.getElementById('clientId').value,
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                currentPlan: document.getElementById('currentPlan').textContent,
+                newPlan: document.getElementById('plan').value,
+                prescriptions: prescriptions,
+                doctors: doctors,
+                notes: document.getElementById('notes').value,
+                status: 'Pending Review'
+            };
+            
+            try {
+                // Send to Google Apps Script
+                const response = await fetch(CONFIG.scriptURL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                // Show success message
+                document.querySelector('.loading').style.display = 'none';
+                document.getElementById('successMsg').style.display = 'block';
+                document.getElementById('submitBtn').textContent = 'Updates Submitted Successfully!';
+                
+                // Optionally reset form after 3 seconds
+                setTimeout(() => {
+                    document.getElementById('submitBtn').disabled = false;
+                    document.getElementById('submitBtn').textContent = 'Submit Updates';
+                }, 3000);
+                
+            } catch (error) {
+                // Show error message
+                console.error('Error:', error);
+                document.querySelector('.loading').style.display = 'none';
+                document.getElementById('errorMsg').style.display = 'block';
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitBtn').textContent = 'Submit Updates';
+            }
+        });
+        
+        // Initialize form when page loads
+        window.onload = initializeForm;
+    </script>
+</body>
+</html>
